@@ -1,0 +1,14 @@
+node_modules/
+.gradle/
+**/build/
+.kotlin/
+.idea/
+*.iml
+**/.jqwik-database
+**/traces/
+_apalache-out/
+**/_apalache-out/
+**/states/
+*.log
+.env
+.env.*

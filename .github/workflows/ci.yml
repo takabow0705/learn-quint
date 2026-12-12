@@ -1,0 +1,31 @@
+name: Verification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  counter:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - run: npm install --no-audit --no-fund
+      - run: npx quint typecheck examples/01-counter/spec/counter.qnt
+      - run: npx quint run examples/01-counter/spec/counter.qnt --invariant=bounded --max-samples=100 --max-steps=20
+      - run: npx quint verify examples/01-counter/spec/counter.qnt --backend=tlc --invariant=bounded
+      - run: gradle -p examples/01-counter/implementation test
